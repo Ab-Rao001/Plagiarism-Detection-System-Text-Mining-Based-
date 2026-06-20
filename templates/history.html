@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+  <style>
+    .tools{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid var(--ring);text-align:left}
+    thead th{background:#f3f6ff}
+    .muted{color:var(--muted)}
+    mark{background:#fffbcc}
+  </style>
+  <div class="card panel fade">
+    <div class="tools">
+      <input id="q" placeholder="Filter by name or link..." style="flex:1;padding:10px;border:1px solid var(--ring);border-radius:10px"/>
+      <span class="pill" id="count">0 items</span>
+    </div>
+    {% if items %}
+    <table id="tbl">
+      <thead><tr><th>Uploaded</th><th>Name</th><th>Plagiarism</th><th>Matched sources</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td>{{ it.uploaded_at }}</td>
+          <td>{{ it.name }}</td>
+          <td>
+            {% if it.score is not none %}
+              {# If score looks like 0-1, convert to 0-100; otherwise show as-is. #}
+              {% if it.score <= 1 %}
+                {{ (it.score * 100) | round(2) }}%
+              {% else %}
+                {{ it.score }}%
+              {% endif %}
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td class="muted">
+            {% if it.matched_sources %}
+              {% set sources = it.matched_sources.split('; ') %}
+              <ul style="list-style:none;margin:0;padding:0;display:grid;gap:6px">
+                {% for s in sources %}
+                  {% if s %}
+                    {% set parts = s.split('|') %}
+                    <li>
+                      {% if parts|length > 1 %}
+                        <a href="{{ parts[0] }}" target="_blank" rel="noopener">{{ parts[0] }}</a>
+                        <span class="muted">&nbsp;{{ parts[1] }}</span>
+                      {% else %}
+                        <a href="{{ s }}" target="_blank" rel="noopener">{{ s }}</a>
+                      {% endif %}
+                    </li>
+                  {% endif %}
+                {% endfor %}
+              </ul>
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('document_view', document_id=it.document_id) }}" class="pill">View</a>
+            <a href="{{ url_for('download', document_id=it.document_id) }}" class="pill">Download</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="muted">No documents yet.</p>
+    {% endif %}
+  </div>
+  <script>
+    const q=document.getElementById('q'), table=document.getElementById('tbl'), c=document.getElementById('count');
+    function apply(){
+      if(!table){c.textContent='0 items';return}
+      const term=q.value.toLowerCase();
+      let n=0;
+      for(const tr of table.tBodies[0].rows){
+        const txt=tr.innerText.toLowerCase();
+        const show = !term || txt.includes(term);
+        tr.style.display = show ? '' : 'none';
+        if(show) n++;
+        // highlight in "Matched sources" cell
+        const cell=tr.cells[3];
+        if(cell){ const raw=cell.textContent; if(!term){ cell.innerHTML=raw; } else {
+          const re=new RegExp('('+term.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&')+')','ig');
+          cell.innerHTML = raw.replace(re,'<mark>$1</mark>');
+        }}
+      }
+      c.textContent = n + ' items';
+    }
+    q.addEventListener('input', apply); apply();
+  </script>
+{% endblock %}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ title or "Plagiarism Lab" }}</title>
+  <style>
+    :root{
+      --brand:#3b82f6;
+      --accent:#8b5cf6;
+      --ok:#16a34a;
+      --warn:#eab308;
+      --bad:#dc2626;
+      --ink:#111827;
+      --muted:#6b7280;
+      --ring:#d1d5db;
+      --card:#ffffff;
+      --radius:12px;
+      --shadow:0 1px 2px rgb(0 0 0 / 0.05),0 1px 3px rgb(0 0 0 / 0.1),0 4px 6px rgb(0 0 0 / 0.1);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:radial-gradient(1200px 600px at 10% -10%, #eef2ff 0, #f6f7fb 42%, #f6f7fb 100%);color:var(--ink);font:15px/1.55 Inter, system-ui, Segoe UI, Roboto, Arial}
+    a{color:var(--brand);text-decoration:none}
+    .app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+    .side{background:linear-gradient(180deg,#fff, #fbfbff);border-right:1px solid var(--ring);padding:20px;position:sticky;top:0;height:100vh}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:18px}
+    .nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--ink);border:1px solid transparent}
+    .nav a:hover{background:#f2f6ff;border-color:#e5edff}
+    .top{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--ring);backdrop-filter:saturate(150%) blur(8px);position:sticky;top:0;background:#ffffffa6}
+    .wrap{padding:24px}
+    .card{background:var(--card);border:1px solid var(--ring);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .panel{padding:22px}
+    .fade{animation:fade .35s ease both}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    svg.icon{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+    .pill{padding:6px 10px;border:1px solid var(--ring);border-radius:999px}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ring);background:#fff;padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);cursor:pointer;transition:.2s}
+      .btn{background:#fff;border:1px solid var(--ring);border-radius:12px;box-shadow:var(--shadow)}
+  .btn-accent{background:linear-gradient(90deg,var(--accent),#fbbf24);color:#fff;border-color:transparent}
+  .btn-accent:hover{filter:brightness(1.05)}
+    .btn:hover{transform:translateY(-1px)}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l9 4.5-9 4.5L3 7.5 12 3z"/><path d="M21 12l-9 4.5L3 12"/><path d="M21 16.5L12 21 3 16.5"/></svg>
+        <span>Plagiarism Lab</span>
+      </div>
+      <nav class="nav">
+        <a href="{{ url_for('checker') }}"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg> Checker</a>
+        <a href="{{ url_for('history') }}"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h18"/><path d="M3 12h18"/><path d="M3 19h18"/></svg> History</a>
+        {% if session.get('user_id') %}
+        <a href="{{ url_for('logout') }}"><svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Logout</a>
+        {% endif %}
+      </nav>
+    </aside>
+    <main>
+      <div class="top">
+        <div class="pill">Session: {{ session.get('username') or "Guest" }}</div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span class="pill" title="Live">UI v2</span>
+        </div>
+      </div>
+      <div class="wrap">{% block content %}{% endblock %}</div>
+    </main>
+  </div>
+</body>
+</html>

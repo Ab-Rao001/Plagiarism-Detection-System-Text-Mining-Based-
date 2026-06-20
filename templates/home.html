@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+  <style>
+    .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:stretch}
+    .art{border-radius:16px;border:1px solid var(--ring);background:url('{{ url_for("static", filename="images/hero.jpg") }}') center/cover no-repeat;box-shadow:var(--shadow);min-height:500px}
+    .tabs{display:flex;gap:8px;margin-bottom:12px}
+    .tab{padding:10px 12px;border:1px solid var(--ring);border-radius:12px;cursor:pointer}
+    .tab.active{background:linear-gradient(90deg,#3b82f6,#8b5cf6);color:#fff;border-color:transparent}
+    form{display:grid;gap:12px}
+    input{padding:12px;border:1px solid var(--ring);border-radius:10px}
+    .hint{color:var(--muted);font-size:13px}
+  </style>
+  <div class="hero fade">
+    <div class="art" aria-hidden="true"></div>
+    <div class="card panel">
+      <div class="tabs">
+        <div id="t-login" class="tab active">Login</div>
+        <div id="t-sign" class="tab">Create account</div>
+      </div>
+      <div id="login">
+        <form action="{{ url_for('login') }}" method="POST" autocomplete="on">
+          <input name="username" placeholder="Username" required/>
+          <input name="password" type="password" placeholder="Password" required/>
+          <button class="btn" type="submit"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg> Login</button>
+        </form>
+      </div>
+      <div id="signup" style="display:none">
+        <form action="{{ url_for('signup') }}" method="POST" autocomplete="on">
+          <input name="username" placeholder="Username" required/>
+          <input name="email" type="email" placeholder="Email" required/>
+          <input name="password" type="password" placeholder="Password" required/>
+          <button class="btn" type="submit"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg> Create account</button>
+        </form>
+      </div>
+      <p class="hint">Your credentials integrate with existing /signup and /login routes. </p>
+      {% with msgs = get_flashed_messages() %}
+        {% if msgs %}<ul>{% for m in msgs %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+      {% endwith %}
+    </div>
+  </div>
+  <script>
+    const tl=document.getElementById('t-login'), ts=document.getElementById('t-sign');
+    const L=document.getElementById('login'), S=document.getElementById('signup');
+    tl.onclick=()=>{L.style.display='block';S.style.display='none';tl.classList.add('active');ts.classList.remove('active')}
+    ts.onclick=()=>{L.style.display='none';S.style.display='block';ts.classList.add('active');tl.classList.remove('active')}
+  </script>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+  <style>
+    .grid{display:grid;grid-template-columns: 1.2fr .8fr;gap:22px}
+    .zone{border:2px dashed #cad5ff;background:#fafcff;padding:28px;border-radius:16px;text-align:center;transition:.2s}
+    .zone.hover{background:#eef4ff;border-color:#9db6ff}
+    .timeline{display:grid;gap:10px}
+    .step{display:flex;align-items:center;gap:10px}
+    .dot{width:10px;height:10px;border-radius:50%;background:#d1d5db}
+    .step.run .dot{background:var(--brand)}
+    .step.done .dot{background:var(--ok)}
+    .row{display:flex;gap:12px;align-items:center}
+    #analyze{margin-left:0}
+    .ring{width:180px;height:180px}
+    .score{font-size:42px;font-weight:800}
+    .ok{color:var(--ok)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+    .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+    .pill{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid var(--ring)}
+    .bar{height:8px;background:#eef2ff;border-radius:999px;overflow:hidden}
+    .bar span{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#8b5cf6)}
+    .muted{color:var(--muted)}
+    textarea.preview{width:100%;min-height:140px;border:1px solid var(--ring);border-radius:12px;padding:12px;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}
+  </style>
+
+  <div class="grid fade">
+    <section class="card panel">
+      <h3>Upload & analyze</h3>
+      <div id="drop" class="zone">Click to choose or drag & drop .docx, .pdf, .txt</div>
+      <input id="file" type="file" accept=".docx,.pdf,.txt" hidden />
+      <div class="row">
+  <button id="analyze" class="btn btn-accent" disabled>
+    <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg> Analyze
+  </button>
+  <div id="fileInfo" class="muted">No file</div>
+</div>
+      <h4 style="margin-top:18px">Task timeline</h4>
+      <div class="timeline" id="timeline">
+        <div class="step" data-k="upload"><div class="dot"></div><div>Upload</div></div>
+        <div class="step" data-k="parse"><div class="dot"></div><div>Extract text</div></div>
+        <div class="step" data-k="grammar"><div class="dot"></div><div>Grammar review</div></div>
+        <div class="step" data-k="similarity"><div class="dot"></div><div>Similarity & sources</div></div>
+        <div class="step" data-k="store"><div class="dot"></div><div>Store to history</div></div>
+      </div>
+      <h4 style="margin-top:18px">Preview</h4>
+      <textarea class="preview" id="preview" placeholder="A quick preview will appear after parsing..." readonly></textarea>
+    </section>
+
+    <section class="card panel">
+      <h3>Plagiarism score</h3>
+      <svg class="ring" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="54" stroke="#eef2ff" stroke-width="12" fill="none"/>
+        <circle id="arc" cx="60" cy="60" r="54" stroke="url(#g)" stroke-width="12" fill="none"
+                stroke-linecap="round" stroke-dasharray="339.292" stroke-dashoffset="339.292" transform="rotate(-90 60 60)"/>
+       <defs><linearGradient id="g" x1="0" x2="1">
+  <stop offset="0%" stop-color="var(--brand)"/>
+  <stop offset="100%" stop-color="var(--accent)"/>
+</linearGradient></defs>
+      </svg>
+      <div id="score" class="score muted">—</div>
+      <div id="scoreHint" class="muted">Run an analysis to see your score</div>
+    </section>
+
+    <section class="card panel" style="grid-column:1/-1">
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:22px">
+        <div>
+          <h4>Reference links</h4>
+          <ul id="refs" class="list"></ul>
+        </div>
+        <div>
+          <h4>Matches per link</h4>
+          <ul id="matches" class="list"></ul>
+        </div>
+        <div>
+          <h4>Grammar issues</h4>
+          <ul id="gram" class="list"></ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,7 @@
+Flask==3.0.3
+mysql-connector-python==9.0.0
+requests==2.32.3
+beautifulsoup4==4.12.3
+pdfminer.six==20240706
+python-docx==1.1.2
+Werkzeug==3.1.3

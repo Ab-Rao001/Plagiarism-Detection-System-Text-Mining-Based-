@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card panel fade">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <h3>{{ doc.name }}</h3>
+        <div class="muted">Uploaded: {{ doc.uploaded_at }}</div>
+      </div>
+      <div style="text-align:right">
+        {% if doc.score is not none %}
+          <div style="font-size:28px;font-weight:700">{{ doc.score }}%</div>
+        {% else %}
+          <div class="muted">No score</div>
+        {% endif %}
+        <a href="{{ url_for('download', document_id=doc.id) }}" class="btn btn-accent" style="margin-top:8px">Download result</a>
+      </div>
+    </div>
+
+    <h4 style="margin-top:18px">Matched sources</h4>
+    {% if doc.sources and doc.sources|length %}
+      <ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">
+        {% for s in doc.sources %}
+          <li class="pill">
+            <a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.url }}</a>
+            {% if s.label %}<span class="muted">&nbsp;{{ s.label }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No matched sources recorded.</p>
+    {% endif %}
+
+  </div>
+{% endblock %}
